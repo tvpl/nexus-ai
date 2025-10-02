@@ -1,325 +1,359 @@
-# Nexus AI Engine: Framework Universal de IA Multi-Agente
+# Nexus AI Engine 2.0
 
-<div align="center">
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Tests](https://img.shields.io/badge/tests-pytest-green.svg)](https://pytest.org/)
 
-![Nexus AI Engine](https://img.shields.io/badge/Nexus-AI%20Engine-blue?style=for-the-badge&logo=robot)
+**Sistema Multi-Agente Avançado para Automação Inteligente**
 
-**Framework universal para construir ecossistemas de IA multi-agente especializados**
+O Nexus AI Engine 2.0 é um framework de próxima geração para sistemas multi-agente, projetado para orquestrar tarefas complexas através da colaboração inteligente entre agentes especializados. Com arquitetura modular, padrões de design avançados e infraestrutura robusta, o Nexus oferece uma plataforma completa para automação inteligente em qualquer domínio.
 
-[![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square&logo=python)](https://python.org)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-success?style=flat-square)]()
+## 🚀 Características Principais
 
-[🚀 Início Rápido](#início-rápido) • [📖 Documentação](#documentação) • [🎯 Casos de Uso](#casos-de-uso) • [🛠️ Configuração](#configuração)
+### **Arquitetura Multi-Agente Avançada**
+- **OrchestratorAgent**: Agente central que decompõe tarefas complexas e coordena a execução
+- **Comunicação A2A (Agent-to-Agent)**: Barramento de comunicação assíncrona baseado em Redis
+- **Descoberta Dinâmica**: Agentes se registram e descobrem uns aos outros automaticamente
+- **Especialização**: Cada agente possui capacidades e ferramentas específicas
 
-</div>
+### **Padrões de Design Sofisticados**
+- **Chain-of-Custody**: Rastreamento completo e auditável de todas as decisões e ações
+- **Debate-Consensus**: Múltiplos agentes debatem para chegar a decisões mais robustas
+- **Fallback Cascade**: Sistema hierárquico de recuperação de falhas com múltiplas estratégias
 
-## 🎯 Visão Geral
+### **Memória Persistente e Inteligente**
+- **Memória Vetorial**: Armazenamento semântico usando ChromaDB
+- **Tipos de Memória**: Suporte a memória episódica, semântica, de curto e longo prazo
+- **Aprendizado Contínuo**: Agentes aprendem com interações passadas
+- **Compressão de Contexto**: Otimização automática para LLMs
 
-O **Nexus AI Engine** é um framework de código aberto em Python para construir, gerenciar e implantar sistemas de IA multi-agente. Ele permite que você crie um ecossistema de agentes de IA especializados, cada um com sua própria persona, habilidades e ferramentas, que podem colaborar para resolver tarefas complexas.
+### **Gateway de Ferramentas (MCP)**
+- **Model Context Protocol**: Integração padronizada com ferramentas externas
+- **Controle de Acesso**: Sistema granular de permissões e auditoria
+- **Descoberta Automática**: Ferramentas são descobertas e registradas dinamicamente
+- **Extensibilidade**: Fácil adição de novas ferramentas e integrações
 
-**Seja para analisar dados, gerenciar projetos, automatizar fluxos de trabalho, assessoria financeira, consultoria jurídica ou atuar como um conselheiro especializado**, o Nexus fornece a estrutura agnóstica para construir a solução de IA que você precisa.
+### **Interfaces Profissionais**
+- **CLI Avançada**: Interface de linha de comando rica com comandos interativos
+- **API RESTful**: API completa para integração programática
+- **Observabilidade**: Métricas, logs e traces com OpenTelemetry, Prometheus e Grafana
 
-### ✨ Principais Características
+## 📋 Pré-requisitos
 
-- 🤖 **Arquitetura Multi-Agente**: Crie equipes de agentes de IA que trabalham juntos, cada um contribuindo com sua especialidade
-- 🧠 **Sistema de Memória Avançado**: Contexto persistente e aprendizado evolutivo entre sessões
-- 🔌 **Suporte a MCPs**: Integração com bases de conhecimento externas via Model Context Protocol
-- 🛠️ **Sistema de Ferramentas Modular**: Estenda as capacidades conectando a APIs, bancos de dados, sistemas externos
-- 👤 **Personas Configuráveis**: Defina comportamento, regras e especialidade através de prompts personalizáveis
-- 🔗 **Conectores de IA Flexíveis**: Integre com OpenAI, Ollama, Anthropic e outros provedores
-- 🌐 **Interface Web Profissional**: Dashboard interativo para monitoramento e controle
-- 📊 **CLI Completa**: Interface de linha de comando para automação e scripts
-- 🏗️ **Arquitetura Extensível**: Projetada para ser facilmente adaptada a diversos domínios
+- **Python 3.11+**
+- **Docker & Docker Compose**
+- **Git**
 
-## 🏗️ Arquitetura Universal
+## 🛠️ Instalação e Configuração
+
+### 1. Clonar o Repositório
+
+```bash
+git clone https://github.com/your-org/nexus-ai-engine-2.0.git
+cd nexus-ai-engine-2.0
+```
+
+### 2. Configurar Ambiente Virtual
+
+```bash
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# ou
+venv\Scripts\activate     # Windows
+```
+
+### 3. Instalar Dependências
+
+```bash
+pip install -e .
+```
+
+### 4. Configurar Variáveis de Ambiente
+
+```bash
+cp .env.example .env
+# Edite o arquivo .env com suas configurações
+```
+
+**Variáveis essenciais:**
+```bash
+OPENAI_API_KEY=sk-your-key-here
+NEXUS_ENV=development
+```
+
+### 5. Iniciar Infraestrutura
+
+```bash
+docker-compose up -d
+```
+
+Isso iniciará:
+- **PostgreSQL**: Para Chain-of-Custody
+- **Redis**: Para comunicação A2A
+- **ChromaDB**: Para memória vetorial
+- **Prometheus/Grafana**: Para observabilidade
+
+### 6. Verificar Instalação
+
+```bash
+nexus status
+```
+
+## 🎯 Uso Rápido
+
+### Executar uma Tarefa Simples
+
+```bash
+nexus execute "Analise as tendências do mercado de ações brasileiro em 2024"
+```
+
+### Usar a API
+
+```bash
+# Iniciar servidor API
+nexus-api
+
+# Em outro terminal, fazer uma requisição
+curl -X POST "http://localhost:8000/tasks/execute" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Qual é a situação atual do mercado de criptomoedas?",
+    "context": {"analysis_depth": "detailed"}
+  }'
+```
+
+### Rastrear Execução
+
+```bash
+nexus trace task <task-id>
+```
+
+## 📁 Estrutura do Projeto
+
+```
+nexus-ai-engine-2.0/
+├── src/                          # Código fonte principal
+│   └── nexus/                    # Core do framework
+│       ├── core/                 # Componentes centrais
+│       │   ├── config.py         # Gerenciamento de configuração
+│       │   └── orchestrator.py   # OrchestratorAgent
+│       ├── agents/               # Agentes especializados
+│       │   └── base.py           # Classe base para agentes
+│       ├── communication/        # Sistema de comunicação
+│       │   └── a2a_bus.py        # Barramento A2A
+│       ├── memory/               # Serviço de memória
+│       │   └── service.py        # Memory Service
+│       ├── tools/                # Ferramentas e integrações
+│       │   └── gateway.py        # Gateway MCP
+│       ├── patterns/             # Padrões de design avançados
+│       │   ├── chain_of_custody.py
+│       │   ├── debate_consensus.py
+│       │   └── fallback_cascade.py
+│       ├── cli/                  # Interface CLI
+│       │   └── main.py           # CLI principal
+│       └── api/                  # API RESTful
+│           └── main.py           # API principal
+├── tests/                        # Testes automatizados
+├── docs/                         # Documentação
+├── examples/                     # Exemplos de uso
+├── docker/                       # Configurações Docker
+├── docker-compose.yml            # Infraestrutura
+├── pyproject.toml               # Configuração do projeto
+└── README.md                    # Este arquivo
+```
+
+## 🏗️ Arquitetura
 
 ```mermaid
-graph TB
-    UI[Interface Web/CLI] --> Orchestrator[Orquestrador Central]
-    Orchestrator --> Memory[Sistema de Memória]
-    Orchestrator --> Agent1[Agente Especializado 1]
-    Orchestrator --> Agent2[Agente Especializado 2]
-    Orchestrator --> Agent3[Agente Especializado N]
-    
-    Agent1 --> Tools1[Ferramentas Específicas]
-    Agent2 --> Tools2[Ferramentas Específicas]
-    Agent3 --> Tools3[Ferramentas Específicas]
-    
-    Tools1 --> MCP1[Fonte de Dados 1]
-    Tools2 --> MCP2[Fonte de Dados 2]
-    Tools3 --> MCP3[Fonte de Dados N]
-    
-    Memory --> VectorDB[(Base Vetorial)]
-    
-    subgraph "Conectores IA"
-        OpenAI[OpenAI]
-        Ollama[Ollama]
-        Anthropic[Anthropic]
+graph TD
+    subgraph "Interfaces"
+        CLI[CLI Avançada]
+        API[API RESTful]
     end
+
+    subgraph "Core"
+        Orchestrator[OrchestratorAgent]
+        A2ABus[Barramento A2A]
+        Memory[Serviço de Memória]
+        MCP[Gateway MCP]
+        CoC[Chain-of-Custody]
+    end
+
+    subgraph "Agentes"
+        Research[Agente de Pesquisa]
+        Analysis[Agente de Análise]
+        Code[Agente de Código]
+        Synthesis[Agente de Síntese]
+    end
+
+    subgraph "Infraestrutura"
+        Redis[(Redis)]
+        Postgres[(PostgreSQL)]
+        ChromaDB[(ChromaDB)]
+        Monitoring[Observabilidade]
+    end
+
+    CLI --> Orchestrator
+    API --> Orchestrator
+    Orchestrator --> A2ABus
+    A2ABus <--> Research
+    A2ABus <--> Analysis
+    A2ABus <--> Code
+    A2ABus <--> Synthesis
     
-    Agent1 --> OpenAI
-    Agent2 --> Ollama
-    Agent3 --> Anthropic
+    Orchestrator --> Memory
+    Orchestrator --> MCP
+    Orchestrator --> CoC
+    
+    A2ABus --> Redis
+    Memory --> ChromaDB
+    CoC --> Postgres
 ```
 
-## 🚀 Início Rápido
-
-### Pré-requisitos
-
-- Python 3.11+
-- Node.js 18+ (para interface web)
-- Chaves de API dos provedores de IA desejados
-
-### Instalação
+## 🔧 Comandos CLI Principais
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/seu-usuario/nexus-ai-engine.git
-cd nexus-ai-engine
+# Gerenciamento do Sistema
+nexus init                    # Inicializar sistema
+nexus status                  # Status do sistema
+nexus shutdown               # Desligar sistema
 
-# 2. Instale as dependências
-pip install -r requirements.txt
+# Execução de Tarefas
+nexus execute "prompt"       # Executar tarefa
+nexus execute --help         # Ver opções avançadas
 
-# 3. Configure as variáveis de ambiente
-cp .env.example .env
-# Edite o arquivo .env com suas chaves de API
+# Gerenciamento de Agentes
+nexus agents list            # Listar agentes
+nexus agents status <name>   # Status de um agente
 
-# 4. Inicialize o projeto
-python main.py init
+# Gerenciamento de Memória
+nexus memory search "query"  # Buscar memórias
+nexus memory store "content" # Armazenar memória
 
-# 5. Execute uma configuração de exemplo
-python main.py --config examples/basic_config.yaml
+# Ferramentas
+nexus tools list             # Listar ferramentas
+nexus tools execute <tool>   # Executar ferramenta
+
+# Rastreamento
+nexus trace task <id>        # Rastrear tarefa
+nexus trace agent <name>     # Rastrear agente
 ```
 
-### Interface Web
-
-```bash
-# Em um terminal separado
-cd nexus-web
-npm install
-npm run dev
-```
-
-Acesse: `http://localhost:5174`
-
-## 📖 Documentação
+## 📚 Documentação
 
 ### Guias Principais
+- [**Arquitetura**](docs/architecture.md) - Visão detalhada da arquitetura do sistema
+- [**Configuração**](docs/configuration.md) - Guia completo de configuração
+- [**API Reference**](docs/api.md) - Documentação completa da API RESTful
+- [**CLI Reference**](docs/cli.md) - Comandos e opções da CLI
 
-- 🏗️ [**Arquitetura do Sistema**](docs/architecture.md) - Entendendo os componentes internos
-- ⚙️ [**Configuração Avançada**](docs/configuration.md) - Personalizando agentes e ferramentas
-- 🔌 [**Integração MCP**](docs/mcp_integration_guide.md) - Conectando bases de conhecimento externas
-- 🛠️ [**Criando Ferramentas**](tools/README.md) - Desenvolvendo tools personalizadas
+### Exemplos Práticos
+- [**Tarefa Básica**](examples/basic_task.md) - Primeiro exemplo passo a passo
+- [**Debate Multi-Agente**](examples/multi_agent_debate.md) - Usando o padrão Debate-Consensus
+- [**Integração de Ferramentas**](examples/tool_integration.md) - Como criar e integrar novas ferramentas
+- [**Casos de Uso Avançados**](examples/advanced_use_cases.md) - Cenários complexos e soluções
 
-### Casos de Uso Especializados
+### Desenvolvimento
+- [**Contribuindo**](CONTRIBUTING.md) - Como contribuir para o projeto
+- [**Criando Agentes**](docs/creating_agents.md) - Guia para desenvolver novos agentes
+- [**Criando Ferramentas**](docs/creating_tools.md) - Como desenvolver ferramentas MCP
 
-- 💼 [**Assessoria Financeira**](docs/use_cases/financial_advisory_guide.md) - Time completo de analistas financeiros
-- 📊 [**Gerenciamento de Projetos**](docs/use_cases/project_management_guide.md) - PM automatizado com dados do Jira/GitLab
-- ⚖️ [**Consultoria Jurídica**](docs/use_cases/legal_consulting_guide.md) - Assistente jurídico especializado
-- 🎓 [**Educação e Treinamento**](docs/use_cases/education_guide.md) - Professores virtuais especializados
+## 🌟 Casos de Uso
 
-### Exemplos de Configuração
+### **Análise e Pesquisa**
+- Análise de mercado financeiro
+- Pesquisa acadêmica automatizada
+- Síntese de informações complexas
+- Relatórios executivos
 
-- [**Configuração Básica**](examples/basic_config.yaml) - Agente assistente simples
-- [**Gerente de Projetos**](examples/project_manager_config.yaml) - Análise de projetos e dados
-- [**Assessoria Financeira**](examples/financial_advisory_config.yaml) - Time de analistas financeiros
-- [**Consultoria Jurídica**](examples/legal_consulting_config.yaml) - Assistente jurídico completo
+### **Desenvolvimento de Software**
+- Geração e revisão de código
+- Análise de arquitetura
+- Documentação automática
+- Testes automatizados
 
-## 🎯 Casos de Uso
+### **Consultoria e Assessoria**
+- Assessoria financeira
+- Consultoria jurídica
+- Análise de negócios
+- Planejamento estratégico
 
-### 💼 Assessoria Financeira
+### **Automação de Processos**
+- Workflows complexos
+- Integração de sistemas
+- Processamento de dados
+- Tomada de decisões automatizada
 
-```yaml
-# Exemplo: Time de analistas financeiros
-agents:
-  - name: "Analista de Mercado"
-    persona_prompt: "Especialista em análise macroeconômica..."
-    tools: ["market_analyzer", "report_generator"]
-    mcp_access: ["b3_data", "economic_indicators"]
-    
-  - name: "Gestor de Carteira"
-    persona_prompt: "Gestor quantitativo focado em otimização..."
-    tools: ["portfolio_analyzer", "risk_calculator"]
-```
+## 🔒 Segurança e Compliance
 
-### 📊 Gerenciamento de Projetos
+- **Auditoria Completa**: Todas as ações são registradas na Chain-of-Custody
+- **Controle de Acesso**: Sistema granular de permissões para ferramentas
+- **Isolamento**: Agentes executam em contextos isolados
+- **Criptografia**: Comunicação segura entre componentes
 
-```yaml
-# Exemplo: PM automatizado
-agents:
-  - name: "Project Manager"
-    persona_prompt: "Gerente de projetos experiente..."
-    tools: ["jira_reader", "gitlab_reader", "report_generator"]
-    mcp_access: ["project_docs", "team_metrics"]
-```
+## 📊 Observabilidade
 
-### ⚖️ Consultoria Jurídica
+O Nexus inclui observabilidade completa out-of-the-box:
 
-```yaml
-# Exemplo: Assistente jurídico
-agents:
-  - name: "Consultor Jurídico"
-    persona_prompt: "Advogado especialista em direito empresarial..."
-    tools: ["legal_research", "document_analyzer"]
-    mcp_access: ["legal_database", "jurisprudence"]
-```
+- **Métricas**: Prometheus para coleta de métricas de performance
+- **Logs**: Logging estruturado com correlação de traces
+- **Traces**: OpenTelemetry para rastreamento distribuído
+- **Dashboards**: Grafana com dashboards pré-configurados
 
-### 🎓 Educação Personalizada
+Acesse o Grafana em: `http://localhost:3000` (admin/admin)
 
-```yaml
-# Exemplo: Professores especializados
-agents:
-  - name: "Professor de Inglês"
-    persona_prompt: "Professor nativo especializado..."
-    tools: ["pdf_reader", "quiz_generator"]
-    mcp_access: ["curriculum_materials"]
-```
-
-## 🛠️ Configuração
-
-### Estrutura Universal de Configuração
-
-```yaml
-# config.yaml
-version: 1.0
-
-# Sistema de memória (opcional)
-memory:
-  enabled: true
-  provider: vector_db  # ou local_json
-  
-# Servidores MCP (opcional)
-mcp_servers:
-  - name: "data_source_1"
-    url: "https://api.example.com/mcp/v1"
-    auth_type: "api_key"
-    
-# Agentes (obrigatório)
-agents:
-  - name: "Seu Agente"
-    persona_prompt: "Definição da persona e especialidade..."
-    llm_connector: "openai_gpt4_turbo"
-    tools: ["tool1", "tool2"]  # opcional
-    mcp_access: ["server1"]    # opcional
-
-# Orquestração (opcional)
-orchestration:
-  - task: "nome_da_tarefa"
-    description: "Descrição da tarefa complexa"
-    initial_agent: "Agente Inicial"
-    flow: [...]  # Fluxo de colaboração
-```
-
-### Conectores de IA Suportados
-
-| Provedor | Modelos | Status |
-|----------|---------|--------|
-| **OpenAI** | GPT-4, GPT-3.5, GPT-4o | ✅ Completo |
-| **Ollama** | Llama, CodeLlama, Mistral, etc. | ✅ Completo |
-| **Anthropic** | Claude 3.5, Claude 3 | 🔄 Em desenvolvimento |
-| **Google** | Gemini Pro, Gemini Ultra | 🔄 Planejado |
-
-### Ferramentas Disponíveis
-
-#### Ferramentas Genéricas
-| Ferramenta | Descrição | Casos de Uso |
-|------------|-----------|--------------|
-| `jira_reader` | Integração com Jira | Gestão de projetos, análise de issues |
-| `gitlab_reader` | Integração com GitLab | Análise de código, pipelines |
-| `chart_generator` | Geração de gráficos | Visualização de dados |
-| `pdf_generator` | Geração de relatórios PDF | Documentação, relatórios |
-
-#### Ferramentas Especializadas (Exemplos)
-| Ferramenta | Descrição | Domínio |
-|------------|-----------|---------|
-| `market_analyzer` | Análise de mercado financeiro | Finanças |
-| `portfolio_analyzer` | Análise de carteiras | Finanças |
-| `financial_coach` | Coaching financeiro | Finanças |
-| `legal_research` | Pesquisa jurídica | Jurídico |
-| `case_analyzer` | Análise de casos | Jurídico |
-
-## 🔧 Desenvolvimento
-
-### Estrutura do Projeto
-
-```
-nexus-ai-engine/
-├── nexus/                   # Core do sistema
-│   ├── agent.py            # Classe Agent
-│   ├── orchestrator.py     # Orquestrador central
-│   ├── memory.py           # Sistema de memória
-│   ├── mcp_integration.py  # Integração MCP
-│   └── connectors/         # Conectores de IA
-├── tools/                  # Ferramentas modulares
-│   ├── generic/            # Ferramentas genéricas
-│   └── specialized/        # Ferramentas especializadas
-├── nexus-web/             # Interface web React
-├── docs/                  # Documentação
-│   ├── use_cases/         # Guias por domínio
-│   └── ...
-├── examples/              # Exemplos de configuração
-└── tests/                 # Testes automatizados
-```
-
-### Criando Novas Ferramentas
-
-```python
-# tools/minha_ferramenta/tool.py
-from nexus.tools.base_tool import BaseTool
-
-class MinhaFerramenta(BaseTool):
-    def __init__(self, **config):
-        super().__init__(**config)
-        self.name = "minha_ferramenta"
-        self.description = "Descrição da ferramenta"
-        
-    def execute(self, action: str, **kwargs):
-        # Implementar lógica da ferramenta
-        return {"success": True, "result": "..."}
-        
-    def get_parameters_schema(self):
-        # Definir schema de parâmetros
-        return {...}
-```
-
-### Executando Testes
+## 🧪 Testes
 
 ```bash
-# Testes unitários
-python -m pytest tests/
+# Executar todos os testes
+pytest
+
+# Testes unitários apenas
+pytest tests/unit/
+
+# Testes com cobertura
+pytest --cov=src/nexus --cov-report=html
 
 # Testes de integração
-python -m pytest tests/integration/
-
-# Cobertura de código
-python -m pytest --cov=nexus tests/
+pytest tests/integration/
 ```
 
-## 🌟 Exemplos Práticos
+## 🤝 Contribuindo
 
-### Executar Tarefa Simples
+Contribuições são bem-vindas! Por favor, leia nosso [guia de contribuição](CONTRIBUTING.md) para detalhes sobre:
 
-```bash
-# Via CLI
-python main.py task "Analise os dados do projeto X"
+- Como reportar bugs
+- Como sugerir melhorias
+- Padrões de código
+- Processo de pull request
 
-# Com agente específico
-python main.py agent run "Project Manager" --interactive
-```
+## 📄 Licença
 
-### Chat com Agente
+Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
 
-```bash
-# Conversar com agente
-python main.py chat --agent "Consultor Jurídico" \
-  --message "Preciso analisar este contrato"
-```
+## 🆘 Suporte
 
-### Executar Fluxo Complexo
+- **Documentação**: [docs/](docs/)
+- **Issues**: [GitHub Issues](https://github.com/your-org/nexus-ai-engine-2.0/issues)
+- **Discussões**: [GitHub Discussions](https://github.com/your-org/nexus-ai-engine-2.0/discussions)
 
-```bash
-# Executar orquestração
-python main.py run-task --task analise_completa_projeto \
-  --input '{"project_id": "PROJ_001"}'
-```
+## 🗺️ Roadmap
+
+### Versão 2.1 (Q2 2024)
+- [ ] Interface Web completa
+- [ ] Suporte a mais LLMs (Anthropic, Cohere)
+- [ ] Ferramentas de análise financeira avançadas
+- [ ] Integração com Kubernetes
+
+### Versão 2.2 (Q3 2024)
+- [ ] Agentes com aprendizado por reforço
+- [ ] Marketplace de ferramentas
+- [ ] Suporte a workflows visuais
+- [ ] Integração com cloud providers
+
+---
+
+**Nexus AI Engine 2.0** - Transformando a automação inteligente através da colaboração multi-agente avançada.
+
+*Desenvolvido com ❤️ pela comunidade open source*

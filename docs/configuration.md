@@ -1,190 +1,150 @@
-# Guia de Configuração do Nexus AI Engine
 
-Este guia detalha como configurar todos os aspectos do Nexus AI Engine, desde a configuração inicial até a personalização avançada de agentes, conectores e ferramentas.
+# Configuração do Nexus AI Engine 2.0
 
-## Estrutura de Configuração
+A configuração do Nexus AI Engine 2.0 é gerenciada de forma centralizada através de um arquivo `config.yml` e variáveis de ambiente, utilizando a biblioteca Pydantic para validação e gerenciamento.
 
-A configuração do Nexus é gerenciada principalmente através de dois arquivos:
+## Estrutura do Arquivo de Configuração
 
-1.  **`config.yaml`**: O arquivo principal que define a estrutura do seu sistema multi-agente, incluindo agentes, conectores e configurações gerais.
-2.  **`.env`**: Um arquivo para armazenar segredos, como chaves de API e tokens, de forma segura e fora do controle de versão.
-
-## 1. Arquivo de Configuração Principal (`config.yaml`)
-
-Este arquivo é o coração do seu projeto Nexus. Ele é escrito em YAML para ser legível e fácil de editar.
-
-### Estrutura Geral
+O arquivo de configuração principal (por exemplo, `config/development.yml`) é dividido em seções que correspondem aos principais componentes do sistema.
 
 ```yaml
-version: "1.0"
+environment: "development"
 
-# Configuração dos conectores de IA
+# Configurações do Core
+core:
+  log_level: "INFO"
+  max_concurrent_tasks: 10
+
+# Configurações da API
+api:
+  host: "0.0.0.0"
+  port: 8000
+  enabled: true
+
+# Configurações do Barramento de Comunicação (A2A)
+communication:
+  redis_url: "redis://redis:6379/0"
+  agent_discovery_interval: 60 # segundos
+
+# Configurações do Serviço de Memória
+memory:
+  vector_db_url: "http://chromadb:8000"
+  default_collection: "nexus_memory"
+
+# Configurações do Gateway de Ferramentas (MCP)
+mcp_gateway:
+  tool_discovery_path: "src/nexus/tools/available"
+  permission_policy_path: "config/permissions.json"
+
+# Configurações da Chain-of-Custody
+chain_of_custody:
+  database_url: "postgresql://nexus:nexus@postgres:5432/nexus_coc"
+
+# Configurações dos Conectores de LLM
 connectors:
-  # ... (veja a seção de conectores)
-
-# Diretório onde as ferramentas personalizadas estão localizadas
-tools_directory: "./tools"
-
-# Configuração de logging
-logging:
-  level: INFO
-  file: "logs/nexus.log"
-
-# Definição dos agentes
-agents:
-  # ... (veja a seção de agentes)
-
-# Configuração específica das ferramentas (opcional)
-tools_config:
-  # ... (veja a seção de ferramentas)
-```
-
-### Seção `connectors`
-
-Esta seção define os provedores de IA que seus agentes podem usar.
-
-```yaml
-connectors:
-  # Conector para a API da OpenAI
   openai:
-    type: openai
-    api_key: "${OPENAI_API_KEY}"  # Carrega da variável de ambiente
-    default_model: "gpt-4o"
-
-  # Conector para modelos locais via Ollama
+    api_key: "${OPENAI_API_KEY}" # Carregado de variável de ambiente
+    default_model: "gpt-4-turbo"
   ollama:
-    type: ollama
-    base_url: "${OLLAMA_BASE_URL:-http://localhost:11434}" # Usa valor padrão se a variável não existir
+    base_url: "http://ollama:11434"
     default_model: "llama3"
-```
 
--   **`type`**: O nome do conector (deve corresponder a um conector registrado).
--   **`api_key`**: Exemplo de como carregar um segredo do arquivo `.env`. A sintaxe `${VAR_NAME}` é usada para isso.
--   **`default_model`**: O modelo padrão a ser usado por este conector se nenhum for especificado pelo agente.
-
-### Seção `agents`
-
-Esta é uma lista onde você define cada um dos seus agentes de IA.
-
-```yaml
+# Configurações dos Agentes
 agents:
-  - name: "assistant"
-    description: "Um assistente geral para tarefas cotidianas."
-    prompt: "Você é um assistente prestativo, amigável e eficiente. Responda de forma clara e concisa."
-    connector: openai
-    model: "gpt-4o-mini"
-    tools: [] # Este agente não usa ferramentas
-
-  - name: "project_manager"
-    description: "Um gerente de projetos que analisa dados do Jira e GitLab."
-    prompt: |
-      Você é um gerente de projetos sênior especializado em metodologias ágeis.
-      Sua função é analisar dados de ferramentas de desenvolvimento para fornecer insights sobre o progresso dos projetos.
-      Use as ferramentas disponíveis para buscar dados e criar visualizações.
-    connector: openai
-    model: "gpt-4o"
+  - name: "research-agent"
+    type: "ResearchAgent"
+    enabled: true
+    llm_connector: "openai"
+    capabilities:
+      - "web_search"
+      - "data_extraction"
     tools:
-      - jira_reader
-      - gitlab_reader
-      - chart_generator
+      - "web_search_tool"
+
+  - name: "code-agent"
+    type: "CodeAgent"
+    enabled: true
+    llm_connector: "ollama"
+    capabilities:
+      - "code_generation"
+      - "code_analysis"
+    tools:
+      - "file_system_tool"
 ```
 
--   **`name`**: Um identificador único para o agente.
--   **`description`**: Uma breve descrição da especialidade do agente. Usado pelo orquestrador para selecionar o agente correto.
--   **`prompt`**: As instruções que definem a persona e o comportamento do agente. Pode ser uma string de múltiplas linhas.
--   **`connector`**: O nome do conector (definido na seção `connectors`) que este agente usará.
--   **`model`**: (Opcional) O modelo específico a ser usado. Se omitido, o `default_model` do conector será usado.
--   **`tools`**: Uma lista dos nomes das ferramentas que este agente tem permissão para usar.
+## Carregando a Configuração
 
-### Seção `tools_config` (Opcional)
+O sistema carrega a configuração da seguinte forma:
 
-Esta seção permite que você forneça configurações específicas para suas ferramentas, centralizando a configuração em vez de passá-la em cada chamada.
+1.  **Arquivo Padrão**: Procura por `config/default.yml`.
+2.  **Arquivo de Ambiente**: Mescla com um arquivo específico do ambiente (ex: `config/development.yml` ou `config/production.yml`). O ambiente é definido pela variável de ambiente `NEXUS_ENV`.
+3.  **Variáveis de Ambiente**: Sobrescreve quaisquer valores com variáveis de ambiente correspondentes. Por exemplo, `NEXUS_CORE_LOG_LEVEL="DEBUG"` sobrescreverá o `log_level` na seção `core`.
+4.  **Expansão de Variáveis**: Valores no formato `${VAR_NAME}` são substituídos pelas variáveis de ambiente correspondentes (ex: `api_key: "${OPENAI_API_KEY}"`).
 
-```yaml
-tools_config:
-  jira_reader:
-    jira_url: "${JIRA_URL}"
-    username: "${JIRA_USERNAME}"
-    api_token: "${JIRA_API_TOKEN}"
+## Seções de Configuração
 
-  chart_generator:
-    output_dir: "./outputs/charts"
-    default_style: "seaborn-v0_8-darkgrid"
-```
+### `environment`
+- **Descrição**: Define o ambiente de execução (ex: `development`, `staging`, `production`).
+- **Uso**: Controla qual arquivo de configuração específico do ambiente é carregado.
 
--   O nome de cada entrada deve corresponder ao nome da ferramenta (o nome do diretório em `tools/`).
--   Os parâmetros aqui definidos são passados para o construtor da classe da ferramenta.
+### `core`
+- **`log_level`**: Nível de log para o sistema (`DEBUG`, `INFO`, `WARNING`, `ERROR`).
+- **`max_concurrent_tasks`**: Número máximo de tarefas que o `OrchestratorAgent` pode executar simultaneamente.
 
-## 2. Arquivo de Segredos (`.env`)
+### `api`
+- **`host`**, **`port`**: Endereço e porta para a API RESTful.
+- **`enabled`**: Se a API deve ser iniciada.
 
-Para manter suas chaves de API e outras informações sensíveis seguras, use um arquivo `.env` na raiz do seu projeto. **Nunca adicione este arquivo ao seu controle de versão (Git)**.
+### `communication`
+- **`redis_url`**: URL de conexão para o Redis, usado pelo A2A Bus.
+- **`agent_discovery_interval`**: Frequência (em segundos) com que os agentes se anunciam na rede.
 
-O arquivo `.env.example` serve como um template.
+### `memory`
+- **`vector_db_url`**: URL de conexão para o banco de dados vetorial (ChromaDB).
+- **`default_collection`**: Nome da coleção padrão para armazenar memórias.
+
+### `mcp_gateway`
+- **`tool_discovery_path`**: Diretório onde o gateway procura por definições de ferramentas disponíveis.
+- **`permission_policy_path`**: Caminho para o arquivo JSON que define as políticas de permissão para as ferramentas.
+
+### `chain_of_custody`
+- **`database_url`**: URL de conexão para o banco de dados PostgreSQL usado para armazenar os registros de auditoria.
+
+### `connectors`
+- **Descrição**: Define as configurações para os diferentes conectores de LLM.
+- **`api_key`**: Chave de API para serviços como OpenAI. É **altamente recomendado** carregar isso de variáveis de ambiente.
+- **`base_url`**: URL base para serviços auto-hospedados como Ollama.
+- **`default_model`**: Modelo de linguagem padrão a ser usado pelo conector.
+
+### `agents`
+- **Descrição**: Uma lista que define a configuração de cada agente especialista no sistema.
+- **`name`**: Nome único do agente.
+- **`type`**: Classe do agente a ser instanciada.
+- **`enabled`**: Se o agente deve ser carregado e registrado no sistema.
+- **`llm_connector`**: O nome do conector de LLM a ser usado por este agente.
+- **`capabilities`**: Uma lista de habilidades que o agente declara ter. Usado pelo Orchestrator para seleção de agentes.
+- **`tools`**: Uma lista de ferramentas que o agente tem permissão para usar.
+
+## Configuração do Ambiente de Desenvolvimento com Docker
+
+O `docker-compose.yml` é a maneira mais fácil de configurar todo o ambiente de infraestrutura necessário.
 
 ```bash
-# .env
+# Iniciar todos os serviços de infraestrutura em background
+docker-compose up -d
 
-# Chave de API da OpenAI
-OPENAI_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# Parar todos os serviços
+docker-compose down
 
-# URL da sua instância do Jira
-JIRA_URL="https://sua-empresa.atlassian.net"
-JIRA_USERNAME="seu-email@empresa.com"
-JIRA_API_TOKEN="seu-token-do-jira"
-
-# Token de acesso pessoal do GitLab
-GITLAB_TOKEN="glpat-xxxxxxxxxxxxxxxxxxxx"
+# Visualizar logs de um serviço específico
+docker-compose logs -f postgres
 ```
 
-O `ConfigManager` carregará automaticamente essas variáveis e as substituirá nos locais marcados com `${VAR_NAME}` no `config.yaml`.
+Isso iniciará automaticamente:
+- **PostgreSQL**: Para a Chain-of-Custody.
+- **Redis**: Para o A2A Bus.
+- **ChromaDB**: Para o Memory Service.
+- **OTEL Collector, Prometheus, Grafana**: Para observabilidade e métricas.
 
-## 3. Configuração de Logging (`logging`)
-
-A seção `logging` no `config.yaml` controla como os logs são gravados.
-
-```yaml
-logging:
-  level: INFO  # Níveis: DEBUG, INFO, WARNING, ERROR, CRITICAL
-  file: "logs/nexus.log" # Caminho para o arquivo de log
-```
-
--   **`level`**: O nível mínimo de severidade para registrar. `DEBUG` é o mais verboso, ideal para desenvolvimento. `INFO` é recomendado para produção.
--   **`file`**: O arquivo onde os logs serão salvos. Se omitido, os logs serão exibidos apenas no console.
-
-## Validação da Configuração
-
-Após fazer alterações na sua configuração, é uma boa prática validá-la usando a CLI:
-
-```bash
-python main.py config validate
-```
-
-Este comando verificará a sintaxe do `config.yaml`, a presença de campos obrigatórios e tentará carregar as variáveis de ambiente, alertando sobre possíveis erros antes de executar o sistema.
-
-## Casos de Uso Avançados
-
-### Usando Múltiplos Conectores
-
-Você pode ter agentes usando diferentes provedores de IA simultaneamente. Por exemplo, um agente pode usar o `gpt-4o` para tarefas complexas, enquanto outro usa um modelo `llama3` local para tarefas mais simples e rápidas.
-
-```yaml
-agents:
-  - name: "creative_writer"
-    prompt: "Você é um escritor criativo..."
-    connector: openai
-    model: "gpt-4o"
-
-  - name: "code_formatter"
-    prompt: "Você é um formatador de código..."
-    connector: ollama
-    model: "codellama"
-```
-
-### Herança de Configuração (Em Desenvolvimento)
-
-Versões futuras podem incluir a capacidade de definir templates de agentes ou configurações globais para herança, reduzindo a duplicação.
-
-### Carregamento Dinâmico de Configuração
-
-O `ConfigManager` pode ser estendido para carregar configurações de outras fontes, como um banco de dados ou um serviço de configuração remota, para ambientes de produção mais complexos.
+Com a infraestrutura rodando, você pode iniciar o sistema Nexus localmente, que se conectará aos serviços dentro do Docker.
 

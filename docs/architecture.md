@@ -1,173 +1,133 @@
-# Arquitetura do Nexus AI Engine
+'''
+# Arquitetura do Nexus AI Engine 2.0
 
-## Visão Geral
+O Nexus AI Engine 2.0 foi projetado como um sistema multi-agente robusto, escalável e extensível, com foco em modularidade e comunicação avançada. A arquitetura é baseada em um conjunto de componentes principais que trabalham em conjunto para orquestrar tarefas complexas.
 
-O Nexus AI Engine foi projetado com uma arquitetura modular e desacoplada, permitindo alta flexibilidade, extensibilidade e manutenção. A filosofia central é separar as preocupações, permitindo que cada componente evolua de forma independente.
+## Visão Geral da Arquitetura
 
-Os principais componentes do sistema são:
-
-- **Orchestrator**: O núcleo que gerencia o ciclo de vida das tarefas e a colaboração entre agentes.
-- **Agents**: As entidades de IA, definidas por suas personas, capacidades e ferramentas.
-- **Connectors**: Abstrações para comunicação com diferentes provedores de LLM.
-- **Tools**: Módulos que fornecem aos agentes habilidades para interagir com o mundo exterior.
-- **Config Manager**: Gerenciador centralizado de todas as configurações.
-- **Interfaces (CLI & Web)**: Pontos de entrada para interação do usuário.
-
-O diagrama a seguir ilustra a interação entre esses componentes:
+A arquitetura pode ser visualizada como uma série de camadas concêntricas, com o core do sistema no centro e as interfaces externas na borda.
 
 ```mermaid
 graph TD
-    subgraph User Interfaces
-        CLI[CLI]
-        WebUI[Interface Web]
+    subgraph "Interfaces Externas"
+        CLI[CLI Avançada]
+        API[API RESTful]
     end
 
-    subgraph Nexus Core
-        Orchestrator
-        ConfigManager[Config Manager]
+    subgraph "Core do Sistema"
+        Orchestrator[OrchestratorAgent]
+        A2ABus[Barramento de Comunicação A2A]
+        MemoryService[Serviço de Memória]
+        MCPGateway[Gateway de Ferramentas (MCP)]
+        CoC[Chain-of-Custody]
     end
 
-    subgraph AI Components
-        AgentPool[Pool de Agentes]
-        Agent1[Agente 1]
-        Agent2[Agente 2]
-        AgentN[...]
+    subgraph "Agentes Especialistas"
+        Agent1[Agente de Pesquisa]
+        Agent2[Agente de Síntese]
+        Agent3[Agente de Código]
+        Agent4[Agente de Ferramentas]
     end
 
-    subgraph External Integrations
-        Connectors[Connectors]
-        Tools[Tools]
+    subgraph "Infraestrutura (Docker)"
+        Postgres[PostgreSQL]
+        Redis[Redis]
+        ChromaDB[ChromaDB]
+        Otel[OTEL Collector]
+        Prometheus[Prometheus]
+        Grafana[Grafana]
     end
 
-    subgraph LLM Providers
-        OpenAI
-        Ollama
-        Anthropic[...]
-    end
+    CLI & API --> Orchestrator
+    Orchestrator -- "Delega Tarefas" --> A2ABus
+    A2ABus <--> Agent1
+    A2ABus <--> Agent2
+    A2ABus <--> Agent3
+    A2ABus <--> Agent4
 
-    subgraph External Systems
-        Jira
-        GitLab
-        Slack
-        APIs[APIs Externas]
-    end
+    Agent1 -- "Usa Ferramentas" --> MCPGateway
+    Agent2 -- "Usa Ferramentas" --> MCPGateway
+    Agent3 -- "Usa Ferramentas" --> MCPGateway
+    Agent4 -- "Usa Ferramentas" --> MCPGateway
 
-    CLI --> Orchestrator
-    WebUI --> Orchestrator
+    Orchestrator -- "Armazena Memória" --> MemoryService
+    Agent1 -- "Armazena Memória" --> MemoryService
+    Agent2 -- "Armazena Memória" --> MemoryService
+    Agent3 -- "Armazena Memória" --> MemoryService
+    Agent4 -- "Armazena Memória" --> MemoryService
 
-    Orchestrator -- "Gerencia" --> AgentPool
-    Orchestrator -- "Usa" --> ConfigManager
+    Orchestrator -- "Registra Ações" --> CoC
+    Agent1 -- "Registra Ações" --> CoC
+    Agent2 -- "Registra Ações" --> CoC
+    Agent3 -- "Registra Ações" --> CoC
+    Agent4 -- "Registra Ações" --> CoC
 
-    AgentPool --> Agent1
-    AgentPool --> Agent2
-    AgentPool --> AgentN
-
-    Agent1 -- "Usa" --> Connectors
-    Agent1 -- "Usa" --> Tools
-    Agent2 -- "Usa" --> Connectors
-    Agent2 -- "Usa" --> Tools
-
-    Connectors --> OpenAI
-    Connectors --> Ollama
-    Connectors --> Anthropic
-
-    Tools --> Jira
-    Tools --> GitLab
-    Tools --> Slack
-    Tools --> APIs
+    A2ABus -- "Usa" --> Redis
+    MemoryService -- "Usa" --> ChromaDB
+    CoC -- "Usa" --> Postgres
 ```
 
-## Componentes em Detalhe
+## Componentes Principais
 
-### 1. Orchestrator (`orchestrator.py`)
+### 1. OrchestratorAgent
 
-O **Orchestrator** é o componente central que coordena todo o fluxo de trabalho. Suas responsabilidades incluem:
+O **OrchestratorAgent** é o cérebro do sistema. Ele é um agente especializado responsável por:
+- **Análise e Decomposição de Tarefas**: Recebe tarefas complexas e as divide em sub-tarefas menores e gerenciáveis.
+- **Planejamento Dinâmico**: Cria planos de execução, determinando a ordem e as dependências entre as sub-tarefas.
+- **Seleção de Agentes**: Descobre e seleciona os agentes especialistas mais adequados para cada sub-tarefa com base em suas capacidades.
+- **Coordenação e Delegação**: Delega sub-tarefas aos agentes selecionados através do barramento de comunicação A2A.
+- **Síntese de Resultados**: Agrega os resultados das várias sub-tarefas para formar uma resposta final coerente.
+- **Implementação de Padrões Avançados**: Orquestra padrões como `Debate-Consensus` e `Fallback Cascade` para garantir a qualidade e a resiliência.
 
-- **Recebimento de Tarefas**: Aceita solicitações do usuário (via CLI ou Web UI).
-- **Seleção de Agente**: Com base na descrição da tarefa e nas especialidades dos agentes configurados, ele seleciona o agente (ou a equipe de agentes) mais adequado para a tarefa. Esta seleção pode ser baseada em palavras-chave, análise semântica do prompt ou regras predefinidas.
-- **Gerenciamento de Contexto**: Mantém o estado da conversa e o histórico de interações para fornecer contexto aos agentes.
-- **Ciclo de Execução**: Gerencia o ciclo de "pensamento" do agente, que envolve a chamada ao LLM, a interpretação da resposta e a execução de ferramentas.
-- **Colaboração entre Agentes**: Em cenários mais complexos, o orquestrador pode facilitar a comunicação entre agentes, onde um agente principal pode delegar subtarefas a agentes especializados.
+### 2. Barramento de Comunicação A2A (Agent-to-Agent)
 
-### 2. Agents (`agent.py`)
+O **A2A Bus** é o sistema nervoso central do Nexus, implementado sobre o Redis. Ele permite a comunicação assíncrona e desacoplada entre todos os agentes.
+- **Descoberta de Agentes**: Permite que os agentes se registrem e descubram uns aos outros dinamicamente.
+- **Roteamento de Mensagens**: Encaminha mensagens (solicitações de tarefas, respostas, colaborações) para os agentes de destino corretos.
+- **Padrões de Mensageria**: Suporta comunicação ponto-a-ponto, publicação/assinatura (pub/sub) e padrões de solicitação/resposta.
+- **Persistência e Filas**: Garante que as mensagens não sejam perdidas, mesmo que um agente esteja temporariamente offline.
 
-Um **Agente** é uma instância de IA com uma identidade e um conjunto de habilidades. Cada agente é definido por:
+### 3. Serviço de Memória (Memory Service)
 
-- **Nome e Descrição**: Identificadores únicos e uma descrição de sua especialidade.
-- **Prompt de Persona**: Um prompt detalhado que instrui o LLM sobre como ele deve se comportar, qual é sua área de conhecimento, seu tom de voz e suas responsabilidades.
-- **Conector de IA**: Define qual provedor de LLM o agente usará (ex: `openai`, `ollama`).
-- **Modelo**: O modelo específico do provedor a ser usado (ex: `gpt-4o`, `llama3`).
-- **Ferramentas (Tools)**: Uma lista de ferramentas que o agente está autorizado a usar.
+O **Memory Service**, construído sobre o ChromaDB, fornece uma memória persistente e pesquisável para todos os agentes.
+- **Memória Semântica**: Armazena informações como embeddings vetoriais, permitindo a busca por significado em vez de palavras-chave exatas.
+- **Tipos de Memória**: Suporta diferentes tipos de memória (curto prazo, longo prazo, episódica, semântica) para diferentes necessidades.
+- **Compressão de Contexto**: Ajuda a otimizar as interações com LLMs, fornecendo um contexto relevante e conciso.
+- **Aprendizado Contínuo**: Permite que os agentes aprendam com interações passadas e melhorem seu desempenho ao longo do tempo.
 
-Os agentes são instanciados pelo Orchestrator com base na configuração encontrada em `config.yaml`.
+### 4. Gateway MCP (Model Context Protocol)
 
-### 3. Connectors (`connectors/`)
+O **MCP Gateway** é a interface segura e padronizada para o mundo exterior. Ele gerencia o acesso a todas as ferramentas e recursos externos.
+- **Abstração de Ferramentas**: Fornece uma interface unificada para usar ferramentas, independentemente de serem APIs, bancos de dados ou scripts locais.
+- **Controle de Acesso**: Gerencia permissões, garantindo que os agentes só possam executar as ações para as quais estão autorizados.
+- **Descoberta de Ferramentas**: Permite que os agentes descubram dinamicamente as ferramentas disponíveis e seus esquemas de uso.
+- **Auditoria e Logging**: Registra todas as execuções de ferramentas para fins de segurança e depuração.
 
-O sistema de **Connectors** abstrai a comunicação com as diferentes APIs de LLM. Isso permite que o resto do sistema interaja com qualquer provedor de IA de maneira uniforme.
+### 5. Padrões de Design Avançados
 
-- **BaseLLMConnector**: Uma classe base abstrata que define a interface comum que todos os conectores devem implementar (ex: `invoke`, `get_available_models`).
-- **Conectores Específicos**: Implementações para cada provedor, como `OpenAIConnector` e `OllamaConnector`. Eles lidam com os detalhes específicos de autenticação, formatação de requisição e tratamento de resposta de cada API.
-- **ConnectorRegistry**: Um registro que descobre e gerencia as classes de conectores disponíveis, facilitando a adição de novos provedores sem alterar o código principal.
+O Nexus 2.0 implementa padrões de design sofisticados para melhorar a qualidade das decisões e a resiliência do sistema.
 
-### 4. Tools (`tools/`)
+- **Chain-of-Custody**: Mantém um registro de auditoria completo e imutável de cada decisão, ação e transformação de dados em todo o sistema. Isso é crucial para depuração, análise de performance e conformidade.
+- **Debate-Consensus**: Permite que múltiplos agentes "debatam" um problema de diferentes perspectivas (por exemplo, um como advogado, outro como crítico) para chegar a uma decisão mais robusta e bem fundamentada.
+- **Fallback Cascade**: Fornece um mecanismo de tratamento de erros hierárquico. Se uma abordagem falhar, o sistema tenta automaticamente uma série de estratégias de fallback, desde a substituição de um agente até a simplificação da tarefa, garantindo que o sistema seja resiliente a falhas.
 
-As **Tools** são o que dão aos agentes a capacidade de agir e interagir com o mundo real. Elas são módulos Python que encapsulam uma funcionalidade específica.
+## Fluxo de Execução de uma Tarefa
 
-- **BaseTool**: Uma classe base que define a interface para todas as ferramentas, incluindo métodos como `execute`, `get_parameters_schema` e `test`.
-- **Ferramentas Específicas**: Cada ferramenta reside em seu próprio diretório (ex: `tools/jira_reader/`) e contém a lógica para interagir com um sistema externo (uma API, um banco de dados, o sistema de arquivos, etc.).
-- **ToolRegistry**: Um sistema de descoberta automática que varre o diretório `tools/`, registra todas as ferramentas válidas e as torna disponíveis para os agentes.
+1.  Uma solicitação de tarefa chega através da **CLI** ou da **API**.
+2.  O **OrchestratorAgent** recebe a tarefa e a analisa.
+3.  Ele cria uma **Chain-of-Custody** para a tarefa.
+4.  O Orchestrator consulta o **Memory Service** em busca de contexto relevante de tarefas anteriores.
+5.  Ele decompõe a tarefa em sub-tarefas e cria um plano de execução.
+6.  Para cada sub-tarefa, o Orchestrator usa o **A2A Bus** para descobrir e selecionar o agente especialista mais adequado.
+7.  As sub-tarefas são delegadas aos agentes via **A2A Bus**.
+8.  Os agentes especialistas executam suas tarefas. Se precisarem de ferramentas externas, eles as solicitam através do **MCP Gateway**.
+9.  Durante a execução, os agentes podem armazenar e recuperar informações do **Memory Service**.
+10. Todas as ações e decisões importantes são registradas na **Chain-of-Custody**.
+11. Se uma sub-tarefa falhar, o padrão **Fallback Cascade** é acionado.
+12. Para decisões críticas, o Orchestrator pode iniciar um **Debate-Consensus** entre vários agentes.
+13. Os resultados das sub-tarefas são enviados de volta ao Orchestrator via **A2A Bus**.
+14. O Orchestrator sintetiza os resultados em uma resposta final.
+15. A resposta final é retornada ao cliente (CLI ou API).
 
-Essa arquitetura permite que a comunidade crie e compartilhe novas ferramentas facilmente.
-
-### 5. Config Manager (`config.py`)
-
-O **ConfigManager** é responsável por carregar, validar e fornecer acesso a todas as configurações do sistema.
-
-- **Carregamento**: Carrega a configuração principal do arquivo `config.yaml`.
-- **Variáveis de Ambiente**: Integra-se com variáveis de ambiente (usando um arquivo `.env`) para gerenciar segredos e chaves de API de forma segura.
-- **Validação**: Garante que a configuração esteja correta e que todos os campos necessários estejam presentes.
-- **Acesso Centralizado**: Fornece um ponto único de acesso à configuração para todos os outros componentes do sistema.
-
-### 6. Interfaces de Usuário (`cli.py`, `web_ui.py`)
-
-O Nexus oferece duas interfaces principais para interação:
-
-- **CLI (Command-Line Interface)**: Uma interface baseada em texto, construída com `argparse`, que permite controle total sobre o sistema. É ideal para desenvolvedores, automação e uso em servidores.
-- **Web UI (Web User Interface)**: Uma interface gráfica simples, construída com **Flask**, que oferece uma maneira mais visual e interativa de conversar com os agentes e monitorar o sistema. É ideal para demonstrações e usuários finais.
-
-Ambas as interfaces interagem com o **Orchestrator**, garantindo um comportamento consistente do sistema, independentemente de como ele é acessado.
-
-## Fluxo de uma Tarefa
-
-1. O **Usuário** envia uma tarefa através da **CLI** ou **Web UI** (ex: `python main.py task "Crie um gráfico de pizza com o status das issues do projeto 'NEXUS' no Jira"`).
-
-2. O **Orchestrator** recebe a tarefa.
-
-3. O **Orchestrator** analisa a tarefa e, com base na descrição e nas especialidades dos agentes, seleciona o agente `project_manager` como o mais adequado.
-
-4. O **Orchestrator** prepara o prompt final para o agente, combinando o prompt da persona do agente com a tarefa do usuário e o histórico da conversa.
-
-5. O **Agente** `project_manager`, através de seu **Conector OpenAI**, envia o prompt para o modelo `gpt-4o`.
-
-6. O **LLM** responde, indicando que precisa usar uma ferramenta para obter os dados. A resposta pode ser algo como: `{"tool": "jira_reader", "parameters": {"action": "get_issues", "project_key": "NEXUS"}}`.
-
-7. O **Agente** interpreta a resposta e identifica a chamada da ferramenta.
-
-8. O **Orchestrator** (ou o próprio agente) invoca a ferramenta `jira_reader` com os parâmetros fornecidos.
-
-9. A **Tool `jira_reader`** executa sua lógica, faz uma chamada à API do Jira e retorna os dados das issues em um formato estruturado.
-
-10. O **Agente** recebe o resultado da ferramenta. Ele então formula um novo prompt para o LLM, incluindo o resultado da ferramenta, e pede para o LLM analisar os dados e decidir o próximo passo.
-
-11. O **LLM** responde, indicando que agora precisa da ferramenta `chart_generator` para criar o gráfico: `{"tool": "chart_generator", "parameters": {"chart_type": "pie", "data": {"To Do": 15, "In Progress": 8, "Done": 25}, "title": "Status das Issues - Projeto NEXUS"}}`.
-
-12. O **Agente** invoca a ferramenta `chart_generator`, que usa a biblioteca `matplotlib` para criar a imagem do gráfico e salvá-la em disco.
-
-13. A ferramenta retorna o caminho do arquivo gerado (ex: `outputs/pie_chart_20240923_103000.png`).
-
-14. O **Agente** recebe o resultado final e formula a resposta final para o usuário, incluindo o caminho para o gráfico.
-
-15. O **Orchestrator** entrega a resposta final ao usuário através da interface original.
-
-Este ciclo de **Pensamento -> Ação (Ferramenta) -> Observação** é a base do funcionamento do Nexus e permite que os agentes resolvam problemas complexos de forma iterativa.
-
+Esta arquitetura garante que o Nexus AI Engine 2.0 seja um sistema modular, observável, resiliente e inteligente, capaz de lidar com uma vasta gama de tarefas complexas de forma autônoma e eficiente.
+'''
